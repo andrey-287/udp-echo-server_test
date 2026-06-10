@@ -2,8 +2,21 @@
 #include <cstring>
 #include <arpa/inet.h>
 #include <unistd.h>
+#include <fstream>
+#include <ctime>
 
-int main() {
+void log(std::ofstream& logfile, const std::string& msg)
+{
+    std::time_t now = std::time(nullptr);
+    std::string timestamp = std::ctime(&now);
+    timestamp.pop_back();
+    logfile << "[" << timestamp << "] " << msg << std::endl;
+}
+
+int main()
+{
+    std::ofstream logfile("/app/logs/server.log", std::ios::app);
+
     int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
 
     struct sockaddr_in serverAddr, clientAddr;
@@ -14,15 +27,15 @@ int main() {
 
     bind(sockfd, (struct sockaddr*)&serverAddr, sizeof(serverAddr));
 
-    std::cout << "Echo server running on port 8000\n";
-
     char buffer[1024];
     socklen_t len = sizeof(clientAddr);
 
     while (true) {
         int n = recvfrom(sockfd, buffer, sizeof(buffer) - 1, 0, (struct sockaddr*)&clientAddr, &len);
         buffer[n] = '\0';
-        std::cout << "Received: " << buffer << " from " << inet_ntoa(clientAddr.sin_addr) << ":" << ntohs(clientAddr.sin_port) << std::endl;
+        std::string msg = "Received: " + std::string(buffer) + " from " + inet_ntoa(clientAddr.sin_addr) + ":" + std::to_string(ntohs(clientAddr.sin_port));
+        log(logfile, msg);
+        std::cout << msg << std::endl;
 
         sendto(sockfd, buffer, n, 0, (struct sockaddr*)&clientAddr, len);
     }

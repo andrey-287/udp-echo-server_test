@@ -4,15 +4,22 @@ services:
     container_name: udp_echo_server
     ports:
       - "8000:8000/udp"
+    volumes:
+      - logs_data:/app/logs
     networks:
       - echo-net
 
   client:
     build: ./client
     container_name: udp_echo_client
+    volumes:
+      - logs_data:/app/logs
     networks:
       - echo-net
 
 networks:
   echo-net:
     driver: bridge
+
+volumes:
+  logs_data:

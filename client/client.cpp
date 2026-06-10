@@ -3,12 +3,24 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <netdb.h>
+#include <fstream>
+#include <ctime>
+
+void log(std::ofstream& logfile, const std::string& msg)
+{
+    std::time_t now = std::time(nullptr);
+    std::string timestamp = std::ctime(&now);
+    timestamp.pop_back();
+    logfile << "[" << timestamp << "] " << msg << std::endl;
+}
 
 int main(int argc, char* argv[])
 {
     if (argc < 2) {
         return 1;
     }
+
+    std::ofstream logfile("/app/logs/client.log", std::ios::app);
 
     int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
 
@@ -30,7 +42,9 @@ int main(int argc, char* argv[])
     socklen_t addr_len = sizeof(serverAddr);
     int n = recvfrom(sockfd, buffer, sizeof(buffer)-1, 0, (struct sockaddr*)&serverAddr, &addr_len);
     buffer[n] = '\0';
-    std::cout << "Received echo: " << buffer << std::endl;
+    std::string msg_log = "Received echo: " + std::string(buffer);
+    log(logfile, msg_log);
+    std::cout << msg_log << std::endl;
 
     return 0;
 }
