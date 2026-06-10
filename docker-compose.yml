@@ -1,0 +1,18 @@
+services:
+  server:
+    build: ./server
+    container_name: udp_echo_server
+    ports:
+      - "8000:8000/udp"
+    networks:
+      - echo-net
+
+  client:
+    build: ./client
+    container_name: udp_echo_client
+    networks:
+      - echo-net
+
+networks:
+  echo-net:
+    driver: bridge
