@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: udp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: udp-server
+  template:
+    metadata:
+      labels:
+        app: udp-server
+    spec:
+      containers:
+      - name: server
+        image: randr287/udp-echo-server:latest
+        ports:
+        - containerPort: 8000
+          protocol: UDP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: server
+spec:
+  selector:
+    app: udp-server
+  ports:
+  - protocol: UDP
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: udp-client-run
+spec:
+  containers:
+  - name: client
+    image: randr287/udp-echo-client:latest
+    command: ["/app/client"]
+    args: ["Hello from k3s"]
+  restartPolicy: Never
